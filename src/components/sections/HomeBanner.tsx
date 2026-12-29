@@ -1,349 +1,300 @@
 'use client';
 
-import ReactiveSerif from '@/components/ui/ReactiveSerif';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap';
-import AnimatedButton from '@/components/ui/AnimatedButton';
-import Magnetic from '@/components/ui/Magnetic';
-import { EASE } from '@/lib/motion';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { gsap, useGSAP } from '@/lib/gsap';
 import { site } from '@/lib/site';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-
 import HeroAurora from '@/components/canvas/HeroAurora';
+import HalftonePortrait from '@/components/canvas/HalftonePortrait';
 
-const RoleTicker = () => {
-  const roles = site.roles;
-  const [currentIdx, setCurrentIdx] = useState<number>(0);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+const HERO_NAV = [
+  { name: 'HOME', target: 'top' },
+  { name: 'ABOUT', target: 'about' },
+  { name: 'SERVICES', target: 'services' },
+  { name: 'PROJECTS', target: 'projects' },
+  { name: 'CONTACT', target: 'contact' },
+] as const;
 
-  useEffect(() => {
-    if (reduced) return;
-    const interval = setInterval(() => {
-      const wrapper = containerRef.current;
-      if (!wrapper) return;
-      const currentWord = wrapper.querySelector('.ticker-word-current');
-      const nextWord = wrapper.querySelector('.ticker-word-next');
-      if (currentWord && nextWord) {
-        gsap.set(nextWord, { yPercent: 100 });
-        gsap.to(currentWord, { yPercent: -100, duration: 0.4, ease: EASE.outCubic });
-        gsap.to(nextWord, {
-          yPercent: 0,
-          duration: 0.4,
-          ease: EASE.outCubic,
-          onComplete: () => {
-            setCurrentIdx((prev) => (prev + 1) % roles.length);
-            gsap.set(currentWord, { yPercent: 0 });
-          },
-        });
-      }
-    }, 2600);
-    return () => clearInterval(interval);
-  }, [roles.length, reduced]);
-
-  const nextIdx = (currentIdx + 1) % roles.length;
-  return (
-    <div className="h-6 w-full overflow-hidden mb-8 flex justify-center items-center select-none">
-      <div
-        ref={containerRef}
-        className="relative h-6 w-full max-w-md text-center font-mono text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-widest whitespace-nowrap text-accent-deep"
-      >
-        <div className="ticker-word-current absolute inset-0 flex items-center justify-center">
-          {roles[currentIdx]}
-        </div>
-        <div className="ticker-word-next absolute inset-0 flex items-center justify-center translate-y-full">
-          {roles[nextIdx]}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const StampBadge = ({ onClick }: { onClick: () => void }) => (
-  <Magnetic strength={0.35}>
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label="Scroll to contact section"
-      className="group relative w-28 h-28 lg:w-36 lg:h-36 rounded-full grid place-items-center select-none"
-    >
-      <svg viewBox="0 0 200 200" className="stamp-disc absolute inset-0 w-full h-full" aria-hidden="true">
-        <defs>
-          <path id="stamp-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" />
-        </defs>
-        <text
-          className="fill-charcoal font-mono uppercase"
-          style={{ fontSize: '15.5px', letterSpacing: '0.305em' }}
-        >
-          <textPath href="#stamp-circle">
-            AVAILABLE FOR WORK • LET&apos;S BUILD • 
-          </textPath>
-        </text>
-      </svg>
-      <span className="grid place-items-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-accent text-on-accent transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-45">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M7 7l10 10M17 7v10H7" />
-        </svg>
-      </span>
-    </button>
-  </Magnetic>
-);
+const BRAND_LETTERS = 'ABDUL RAHMAN ANAS'.split('');
 
 const HomeBanner = () => {
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  const paragraphRef = useRef<HTMLParagraphElement>(null);
-  const tickerRef = useRef<HTMLDivElement>(null);
-  const buttonsRef = useRef<HTMLDivElement>(null);
-  const stampRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const innerContentRef = useRef<HTMLDivElement>(null);
-  const spotlightRef = useRef<HTMLDivElement>(null);
-  const splitsRef = useRef<SplitText[]>([]);
-  const hasPlayedRef = useRef(false);
-  const removeHoverRef = useRef<(() => void) | null>(null);
+  const portraitWrapRef = useRef<HTMLDivElement>(null);
+  const portraitInnerRef = useRef<HTMLDivElement>(null);
+  const scanlineRef = useRef<HTMLDivElement>(null);
+  const introOverlayRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
-  const prepareIntro = useCallback(() => {
-    const name = nameRef.current;
-    if (!name) return [] as HTMLElement[];
-
-    const lines = name.querySelectorAll<HTMLElement>('[data-hero-line]');
-    const chars: HTMLElement[] = [];
-    splitsRef.current.forEach((sp) => sp.revert());
-    splitsRef.current = [];
-    lines.forEach((line) => {
-      const split = SplitText.create(line, { type: 'chars', charsClass: 'hero-char' });
-      splitsRef.current.push(split);
-      chars.push(...(split.chars as HTMLElement[]));
-    });
-
-    gsap.set(chars, {
-      yPercent: 125,
-      rotateX: -70,
-      opacity: 0,
-      transformPerspective: 900,
-      transformOrigin: '50% 100%',
-    });
-    gsap.set([paragraphRef.current, tickerRef.current], { y: 34, opacity: 0 });
-    gsap.set(buttonsRef.current?.children ?? [], { y: 26, opacity: 0, scale: 0.96 });
-    gsap.set(stampRef.current, { scale: 0, rotate: -30, opacity: 0 });
-    gsap.set(
-      [nameRef.current, paragraphRef.current, tickerRef.current, buttonsRef.current, stampRef.current],
-      { opacity: 1 },
-    );
-    gsap.set([paragraphRef.current, tickerRef.current], { opacity: 0 });
-    gsap.set(stampRef.current, { opacity: 0 });
-    return chars;
-  }, []);
-
-  const preparedCharsRef = useRef<HTMLElement[]>([]);
-
-  const playIntro = useCallback(() => {
-    if (reduced || !nameRef.current || hasPlayedRef.current) return;
-    hasPlayedRef.current = true;
-
-    const chars = preparedCharsRef.current.length ? preparedCharsRef.current : prepareIntro();
-
-    const tl = gsap.timeline({ defaults: { ease: EASE.outQuart }, delay: 0.05 });
-    tl.to(chars, {
-      yPercent: 0,
-      rotateX: 0,
-      opacity: 1,
-      duration: 1,
-      stagger: { each: 0.026, from: 'start' },
-    })
-      .to(paragraphRef.current, { y: 0, opacity: 1, duration: 0.75, ease: EASE.outCubic }, '-=0.55')
-      .to(tickerRef.current, { y: 0, opacity: 1, duration: 0.6, ease: EASE.outCubic }, '-=0.5')
-      .to(
-        buttonsRef.current?.children ?? [],
-        { y: 0, opacity: 1, scale: 1, duration: 0.6, stagger: 0.08, ease: 'back.out(1.6)' },
-        '-=0.45'
-      )
-      .to(stampRef.current, { scale: 1, rotate: 0, opacity: 1, duration: 0.9, ease: 'elastic.out(1, 0.55)' }, '-=0.6');
-
-    const nameEl = nameRef.current;
-    const enterHandler = () => {
-      gsap.to(chars, {
-        keyframes: [{ yPercent: -9, duration: 0.22 }, { yPercent: 0, duration: 0.5 }],
-        ease: EASE.outQuad,
-        stagger: { each: 0.016, from: 'center' },
-        overwrite: 'auto',
-      });
-    };
-    nameEl.addEventListener('mouseenter', enterHandler);
-    removeHoverRef.current = () => nameEl.removeEventListener('mouseenter', enterHandler);
-  }, [reduced, prepareIntro]);
-
-  useEffect(() => {
-    if (reduced || !nameRef.current) {
-      const els = [nameRef.current, paragraphRef.current, tickerRef.current, buttonsRef.current, stampRef.current].filter(Boolean);
-      if (els.length) gsap.set(els, { clearProps: 'opacity,transform' });
+  const handleScroll = useCallback((id: string) => {
+    if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-
-    preparedCharsRef.current = prepareIntro();
-
-    if (typeof window !== 'undefined' && window.__preloaderDone === true) {
-      playIntro();
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }, []);
 
-    const failSafe = window.setTimeout(() => playIntro(), 8000);
-
-    return () => {
-      window.clearTimeout(failSafe);
-      removeHoverRef.current?.();
-      removeHoverRef.current = null;
-      splitsRef.current.forEach((sp) => sp.revert());
-      splitsRef.current = [];
-      preparedCharsRef.current = [];
-      hasPlayedRef.current = false;
-    };
-  }, [reduced, prepareIntro, playIntro]);
-
-  useEffect(() => {
-    const handlePreloaderComplete = () => {
-      playIntro();
-    };
-    window.addEventListener('preloaderComplete', handlePreloaderComplete);
-    return () => window.removeEventListener('preloaderComplete', handlePreloaderComplete);
-  }, [playIntro]);
-
+  // Subtle mouse-driven parallax/tilt (desktop fine pointers only)
   useEffect(() => {
     if (reduced) return;
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!spotlightRef.current || !sectionRef.current) return;
-      const rect = sectionRef.current.getBoundingClientRect();
-      spotlightRef.current.style.setProperty('--x', `${e.clientX - rect.left}px`);
-      spotlightRef.current.style.setProperty('--y', `${e.clientY - rect.top}px`);
-      gsap.to(spotlightRef.current, { opacity: 1, duration: 0.5, overwrite: 'auto' });
-    };
-    const handleMouseLeave = () => {
-      gsap.to(spotlightRef.current, { opacity: 0, duration: 0.8, overwrite: 'auto' });
-    };
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!isFinePointer) return;
+
     const section = sectionRef.current;
-    if (section) {
-      section.addEventListener('mousemove', handleMouseMove);
-      section.addEventListener('mouseleave', handleMouseLeave);
-    }
+    const inner = portraitInnerRef.current;
+    if (!section || !inner) return;
+
+    const xTo = gsap.quickTo(inner, 'x', { duration: 0.7, ease: 'power3.out' });
+    const yTo = gsap.quickTo(inner, 'y', { duration: 0.7, ease: 'power3.out' });
+    const rotXTo = gsap.quickTo(inner, 'rotationX', { duration: 0.7, ease: 'power3.out' });
+    const rotYTo = gsap.quickTo(inner, 'rotationY', { duration: 0.7, ease: 'power3.out' });
+
+    const onMove = (e: PointerEvent) => {
+      const rect = section.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      xTo(nx * 18);
+      yTo(ny * 12);
+      rotYTo(nx * 5);
+      rotXTo(-ny * 4);
+    };
+
+    const onLeave = () => {
+      xTo(0);
+      yTo(0);
+      rotXTo(0);
+      rotYTo(0);
+    };
+
+    section.addEventListener('pointermove', onMove, { passive: true });
+    section.addEventListener('pointerleave', onLeave);
     return () => {
-      if (section) {
-        section.removeEventListener('mousemove', handleMouseMove);
-        section.removeEventListener('mouseleave', handleMouseLeave);
-      }
+      section.removeEventListener('pointermove', onMove);
+      section.removeEventListener('pointerleave', onLeave);
     };
   }, [reduced]);
 
+  // Kinetic intro + vertical clip-path portrait wipe (GPU-only)
   useGSAP(
     () => {
-      if (reduced || !sectionRef.current || !innerContentRef.current) return;
-      const trigger = ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        animation: gsap.to(innerContentRef.current, { y: '-15vh', ease: 'none' }),
-      });
-      return () => trigger.kill();
-    },
-    { scope: sectionRef, dependencies: [reduced] },
-  );
+      if (reduced) {
+        gsap.set(introOverlayRef.current, { display: 'none' });
+        gsap.set(portraitWrapRef.current, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 });
+        gsap.set('.hero-editorial-item, .hero-metallic-word', { yPercent: 0, y: 0, opacity: 1 });
+        return;
+      }
 
-  const handleScroll = (id: string) => {
-    const section = document.getElementById(id);
-    if (!section) return;
-    if (window.__lenis) {
-      window.__lenis.scrollTo(section, { offset: 0, duration: 1.2 });
-    } else {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+
+      // Initial states
+      gsap.set('.intro-letter', { yPercent: 115, opacity: 0 });
+      gsap.set(portraitWrapRef.current, { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 });
+      gsap.set(scanlineRef.current, { yPercent: 0, opacity: 0 });
+      gsap.set('.hero-metallic-word', { yPercent: 26, opacity: 0 });
+      gsap.set('.hero-editorial-item', { y: 18, opacity: 0 });
+
+      // 1. Letter-by-letter masked upward slide for brand name
+      tl.to('.intro-letter', {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.75,
+        stagger: 0.025,
+      })
+        .to(
+          '.intro-letter',
+          {
+            yPercent: -115,
+            opacity: 0,
+            duration: 0.55,
+            stagger: 0.014,
+            ease: 'power3.in',
+          },
+          '+=0.35'
+        )
+        .to(
+          introOverlayRef.current,
+          {
+            opacity: 0,
+            duration: 0.4,
+            ease: 'power2.out',
+            onComplete: () => {
+              if (introOverlayRef.current) {
+                introOverlayRef.current.style.display = 'none';
+              }
+            },
+          },
+          '-=0.2'
+        )
+        // 2. Portrait vertical clip-path wipe + scanline sweep (slowed for a smoother reveal)
+        .to(
+          portraitWrapRef.current,
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            duration: 1.85,
+            ease: 'power2.inOut',
+          },
+          '-=0.25'
+        )
+        .fromTo(
+          scanlineRef.current,
+          { yPercent: 1000, opacity: 0.9 },
+          {
+            yPercent: -100,
+            opacity: 0,
+            duration: 1.85,
+            ease: 'power2.inOut',
+          },
+          '<'
+        )
+        // 3. Overlapping metallic PORTFOLIO headline
+        .to(
+          '.hero-metallic-word',
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power4.out',
+          },
+          '-=0.65'
+        )
+        // 4. Corner editorial UI (wordmark, 5 nav links, bottom-left role, bottom-right pill CTA)
+        .to(
+          '.hero-editorial-item',
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.05,
+            ease: 'power3.out',
+          },
+          '-=0.55'
+        );
+    },
+    { scope: sectionRef, dependencies: [reduced] }
+  );
 
   return (
     <section
       id="top"
       ref={sectionRef}
-      className="min-h-[100dvh] md:min-h-screen px-6 sm:px-8 md:px-12 lg:px-16 pt-28 pb-8 md:pt-20 md:pb-0 bg-cream flex items-center relative overflow-hidden"
+      className="relative w-full min-h-[100svh] bg-[#0A0A0C] text-[#F3F4F6] overflow-hidden flex flex-col justify-between"
     >
-      <HeroAurora />
+      {/* Existing 3D/Aurora background kept intact behind the monochrome editorial layer */}
+      <div className="pointer-events-none absolute inset-0 opacity-20 mix-blend-screen">
+        <HeroAurora />
+      </div>
 
-      {!reduced && (
-        <div
-          ref={spotlightRef}
-          className="absolute inset-0 pointer-events-none z-[1] opacity-0"
-          style={{
-            background: 'radial-gradient(400px circle at var(--x, 0px) var(--y, 0px), rgba(255, 77, 46, 0.10), transparent 85%)',
-            willChange: 'opacity',
-          }}
-        />
-      )}
+      {/* Subtle dark vignette for high-contrast editorial depth (no heavy blur) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.06)_0%,rgba(10,10,12,0.72)_58%,rgba(10,10,12,0.98)_100%)]"
+      />
 
-      <div ref={innerContentRef} className="max-w-7xl mx-auto w-full relative z-10">
-        <div className="relative text-center">
-          <h1
-            ref={nameRef}
-            aria-label={site.name}
-            className="hero-hide select-none leading-none cursor-default mb-6 md:mb-4"
-          >
-            <span aria-hidden="true" className="block">
-              <span
-                data-hero-line
-                className="block font-display font-semibold text-hero tracking-[-0.055em]"
-              >
-                Aitezaz
-              </span>
-              <span
-                data-hero-line
-                className="serif-accent block text-hero-sm leading-[0.85] md:ml-[14vw]"
-              >
-                <ReactiveSerif text="Sikandar" />
+      {/* Kinetic Intro Overlay: letter-by-letter masked upward slide */}
+      <div
+        ref={introOverlayRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-50 bg-[#0A0A0C] flex items-center justify-center px-6"
+      >
+        <div className="flex flex-wrap justify-center items-center gap-x-[0.08em] font-display font-semibold uppercase tracking-[0.22em] text-[clamp(1.1rem,3.4vw,2.6rem)] text-white">
+          {BRAND_LETTERS.map((ch, idx) => (
+            <span key={idx} className="inline-block overflow-hidden">
+              <span className="intro-letter inline-block will-change-transform">
+                {ch === ' ' ? '\u00A0' : ch}
               </span>
             </span>
-          </h1>
-
-          <div ref={stampRef} className="hero-hide absolute -top-6 right-0 lg:right-4 xl:right-10 hidden sm:block">
-            <StampBadge onClick={() => handleScroll('contact')} />
-          </div>
-        </div>
-
-        <div className="flex justify-center items-center py-1 md:py-3 px-4 sm:px-6 w-full">
-          <div className="max-w-2xl w-full text-center mx-auto">
-            <p
-              ref={paragraphRef}
-              className="hero-hide text-balance text-ink [text-shadow:0_0_16px_rgba(243,238,229,0.95)] font-sans text-lg sm:text-xl md:text-2xl leading-snug mb-8 md:mb-10 text-center mx-auto"
-            >
-              Full-stack engineer building fast, scalable, and reliable web applications.
-            </p>
-
-            <div ref={tickerRef} className="hero-hide w-full flex justify-center">
-              <RoleTicker />
-            </div>
-
-            <div ref={buttonsRef} className="hero-hide flex flex-row justify-center items-center gap-2.5 sm:gap-4 flex-wrap w-full max-w-full mx-auto px-2">
-              <AnimatedButton
-                onClick={() => handleScroll('projects')}
-                topText="PROJECTS"
-                bottomText="VIEW WORK →"
-                variant="primary"
-              />
-              <AnimatedButton
-                onClick={() => handleScroll('contact')}
-                topText="CONTACT"
-                bottomText="GET IN TOUCH →"
-                variant="light"
-              />
-              <AnimatedButton
-                as="a"
-                href="/01_aitezaz_resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                topText="RESUME"
-                bottomText="DOWNLOAD →"
-                variant="outline"
-              />
-            </div>
-          </div>
+          ))}
         </div>
       </div>
+
+      {/* Top Editorial Bar: Wordmark top-left + 5 nav links top-right */}
+      <header className="relative z-30 w-full flex items-center justify-between px-5 sm:px-8 md:px-12 pt-5 sm:pt-7">
+        <button
+          type="button"
+          onClick={() => handleScroll('top')}
+          className="hero-editorial-item font-mono text-[10px] sm:text-xs uppercase tracking-[0.24em] text-white/90 hover:text-white transition-colors whitespace-nowrap"
+        >
+          Abdul Rahman Anas
+        </button>
+
+        <nav aria-label="Primary hero navigation" className="hidden md:flex items-center gap-6 lg:gap-8">
+          {HERO_NAV.map((item) => (
+            <button
+              key={item.name}
+              type="button"
+              onClick={() => handleScroll(item.target)}
+              className="hero-editorial-item font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-300 hover:text-white transition-colors"
+            >
+              {item.name}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      {/* Center Stage: Halftone Canvas Portrait + Overlapping Metallic PORTFOLIO */}
+      <div className="relative z-10 flex-1 w-full flex items-center justify-center px-4 sm:px-8 pt-4 pb-6 md:pb-2 [perspective:1200px]">
+        <div className="relative w-full max-w-[1160px] flex items-center justify-center">
+          {/* Portrait container with clip-path wipe & parallax */}
+          <div
+            ref={portraitWrapRef}
+            className="relative z-10 w-[min(78vw,340px)] sm:w-[min(60vw,420px)] md:w-[min(44vw,470px)] aspect-[3/4] will-change-[clip-path,transform]"
+          >
+            <div
+              ref={portraitInnerRef}
+              className="relative w-full h-full will-change-transform [transform-style:preserve-3d]"
+            >
+              <HalftonePortrait
+                src="/proffession-abdul.jpeg"
+                alt="High-contrast monochrome halftone portrait of Abdul Rahman Anas"
+              />
+            </div>
+
+            {/* Crisp vertical scanline sweeping during reveal */}
+            <div
+              ref={scanlineRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-0 right-0 top-0 h-[2px] bg-white/80 opacity-0 will-change-transform"
+            />
+          </div>
+
+          {/* Oversized Metallic Headline overlapping the lower third of the portrait */}
+          <h1
+            aria-label="Abdul Rahman Anas Portfolio"
+            className="hero-metallic-word pointer-events-none select-none absolute z-20 bottom-[6%] sm:bottom-[5%] md:bottom-[4%] left-1/2 -translate-x-1/2 whitespace-nowrap font-display font-extrabold uppercase tracking-[-0.04em] leading-[0.88] text-[clamp(3.1rem,13.5vw,12rem)] will-change-transform"
+            style={{
+              backgroundImage: 'linear-gradient(180deg, #FFFFFF 0%, #9CA3AF 55%, #374151 100%)',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              color: 'transparent',
+              WebkitTextFillColor: 'transparent',
+            }}
+          >
+            PORTFOLIO
+          </h1>
+        </div>
+      </div>
+
+      {/* Bottom Editorial Bar: Name + Role bottom-left, Contact Pill bottom-right */}
+      <footer className="relative z-30 w-full flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 px-5 sm:px-8 md:px-12 pb-6 sm:pb-8">
+        <div className="hero-editorial-item space-y-1">
+          <p className="font-display text-sm sm:text-base font-medium tracking-wide text-white">
+            {site.name}
+          </p>
+          <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.18em] text-neutral-400">
+            3D Web Developer · AI Agent &amp; Automation
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleScroll('contact')}
+          className="hero-editorial-item inline-flex items-center justify-center rounded-full bg-white text-[#0A0A0C] hover:bg-neutral-200 transition-colors px-6 sm:px-7 py-2.5 sm:py-3 font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] shadow-[0_8px_30px_rgba(255,255,255,0.12)]"
+        >
+          Contact
+        </button>
+      </footer>
     </section>
   );
 };

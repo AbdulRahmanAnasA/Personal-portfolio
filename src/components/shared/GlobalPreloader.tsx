@@ -233,10 +233,10 @@ export default function GlobalPreloader({ onReveal, onComplete, quick = false }:
         >
           <div ref={nameRef} className="max-w-7xl mx-auto w-full text-center leading-none" style={{ visibility: 'hidden' }}>
             <div className="overflow-hidden pb-[0.04em]">
-              <div className="ld-line block font-display font-semibold text-hero tracking-[-0.055em]">Aitezaz</div>
+              <div className="ld-line block font-display font-semibold text-hero tracking-[-0.055em]">Abdul Rahman</div>
             </div>
             <div className="overflow-hidden pb-[0.12em] md:ml-[14vw]">
-              <div className="ld-line serif-accent block text-hero-sm leading-[0.85]">Sikandar</div>
+              <div className="ld-line serif-accent block text-hero-sm leading-[0.85]">Anas</div>
             </div>
           </div>
         </div>

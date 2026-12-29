@@ -1,31 +1,32 @@
 // Made by Aitezaz Sikandar - https://aitezazdev.vercel.app
 
 export const site = {
-  name: 'Aitezaz Sikandar',
-  firstName: 'Aitezaz',
-  lastName: 'Sikandar',
-  handle: 'aitezazdev',
-  brand: 'aitezaz.dev',
-  email: 'aitezazsikandar@gmail.com',
-  location: 'Pakistan',
-  timeZone: 'Asia/Karachi',
-  timeZoneLabel: 'PKT',
-  url: 'https://aitezazdev.vercel.app',
-  tagline: 'Full-stack engineer building fast, scalable, and reliable web applications.',
+  name: 'Abdul Rahman Anas A',
+  firstName: 'Abdul Rahman',
+  lastName: 'Anas A',
+  handle: 'AbdulRahmanAnasA',
+  brand: 'anas.dev',
+  email: 'abdulrahmananas78dvl@gmail.com',
+  location: 'Tamil Nadu, India',
+  timeZone: 'Asia/Kolkata',
+  timeZoneLabel: 'IST',
+  url: 'https://abdulrahmananasa.github.io/Portfolio/',
+  tagline: '3D freelance web developer, full-stack engineer, and AI automation specialist building modern web apps and intelligent agents.',
   roles: [
-    'Full-Stack Engineer',
-    'React & Next.js Engineer',
-    'MERN Stack Developer',
-    'Open to Work Worldwide',
+    '3D Freelance Web Developer',
+    'AI Agent Developer',
+    'AI Automation Specialist',
+    'Full-Stack Developer',
+    'Computer Facilitator at ILP',
   ],
 } as const;
 
 export type SocialKey = 'github' | 'linkedin' | 'instagram' | 'source';
 
 export const socials: Record<SocialKey, { label: string; href: string }> = {
-  github: { label: 'GitHub', href: 'https://github.com/aitezazdev' },
-  linkedin: { label: 'LinkedIn', href: 'https://linkedin.com/in/aitezaz-sikandar' },
-  instagram: { label: 'Instagram', href: 'https://instagram.com/ur_zaz' },
+  github: { label: 'GitHub', href: 'https://github.com/AbdulRahmanAnasA' },
+  linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/abdulrahmananas123456/' },
+  instagram: { label: 'Instagram', href: 'https://www.linkedin.com/in/abdulrahmananas123456/' },
   source: { label: 'Source Code', href: 'https://github.com/aitezazdev/Portfolio' },
 };
 

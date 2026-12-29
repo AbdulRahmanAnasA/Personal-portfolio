@@ -34,43 +34,43 @@ const Services = () => {
     { t: 'work', serif: true },
   ];
   const descriptionText =
-    "I can take a project from an empty folder to a live website, and look after the frontend, the backend, the database and the deployment along the way.";
+    "From interactive 3D freelance websites to full-stack web apps, AI agents, and automated workflows built end-to-end.";
 
   const services = [
     {
       id: '01',
-      title: 'Full Stack Development',
-      aside: 'From an empty folder to a live site.',
+      title: '3D Freelance Web Development',
+      aside: 'Interactive experiences that stand out.',
       description:
-        'I build the whole application myself. React or Next.js for what people see, Node and Express for the logic behind it, and MongoDB to hold the data. Logins and APIs are part of the job too.',
+        'I build responsive, high-impact freelance websites with 3D visuals, smooth scroll animations, and clean UI/UX—taking designs from Figma to fast, production-ready web experiences.',
       items: [
-        'MERN apps, start to finish',
-        'REST APIs and real-time with Socket.io',
-        'Login with JWT, refresh tokens and role-based access',
+        'Interactive 3D web experiences & smooth motion',
+        'Responsive React, Next.js, Tailwind & Bootstrap UIs',
+        'Figma-to-code delivery for freelance & client projects',
       ],
     },
     {
       id: '02',
-      title: 'Frontend Engineering',
-      aside: 'Quick, and kind to small screens.',
+      title: 'AI Agent Development',
+      aside: 'Intelligent assistants grounded in your data.',
       description:
-        'I make pages that feel quick and still work well on a small phone. I also think about the moments people forget, like an empty list, a slow connection, or someone using only a keyboard.',
+        'I design and build custom AI agents and RAG-powered chatbots that connect large language models to your documents, databases, and APIs for reliable, context-aware answers.',
       items: [
-        'React, Next.js, Tailwind and GSAP',
-        'Optimistic updates, so clicks feel instant',
-        'Figma designs turned into working code',
+        'RAG pipelines with Pinecone & Mistral AI',
+        'Custom AI agents & tool-calling workflows',
+        'Generative AI integration for web apps',
       ],
     },
     {
       id: '03',
-      title: 'Reliability & Performance',
-      aside: 'Built to keep going when something fails.',
+      title: 'AI Automation & Full-Stack',
+      aside: 'Automate the busywork, ship faster.',
       description:
-        "I care about apps staying up. If a service fails, there should be a backup plan. I add caching where it helps and set up deployment so it runs without me watching it.",
+        'I pair full-stack MERN and Python/Flask development with workflow automation so businesses can eliminate repetitive tasks and keep data flowing smoothly.',
       items: [
-        'Fallbacks and circuit breakers for flaky services',
-        'SEO and accessibility checks',
-        'Docker, GitHub Actions, Vercel and AWS EC2',
+        'n8n workflow automation & API orchestration',
+        'MERN stack & Python/Flask full-stack applications',
+        'SQL/MySQL schema design & REST API integration',
       ],
     },
   ];

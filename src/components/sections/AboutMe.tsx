@@ -8,30 +8,45 @@ import AitezazPortrait from '@/components/canvas/AitezazPortrait';
 
 const CREDENTIALS = [
   {
-    year: '2026',
-    title: 'MERN Stack Intern',
-    organization: 'e-strats, Islamabad',
+    year: '2026–Present',
+    title: 'Computer Facilitator',
+    organization: 'India Literacy Project · Pudukkottai, Tamil Nadu',
+    stat: 'Generative AI Tools, Python & AI Agent Development',
+    type: 'Experience',
+  },
+  {
+    year: 'Jun–Sep 2026',
+    title: 'Full Stack Trainer',
+    organization: 'CADPOINT Engineering Solutions PVT. LTD · Pudukkottai',
+    stat: 'Trained students in Python Full Stack Development & Flask',
+    type: 'Experience',
+  },
+  {
+    year: 'Oct 2025–Jan 2026',
+    title: 'Software Engineer Intern',
+    organization: 'TECHMONKS · Remote',
+    stat: 'MERN Stack & AI Agent Development',
     type: 'Industry',
   },
   {
-    year: '2026',
-    title: 'HEC National Skills Competency Test (NSCT)',
-    organization: 'HEC, PSEB & P@SHA',
-    stat: '95th percentile',
-    type: 'Recognition',
+    year: 'Apr–Jun 2025',
+    title: 'Freelance Web Developer',
+    organization: 'Esvin Pharma · Salem, Tamil Nadu (Remote)',
+    stat: 'Web Applications',
+    type: 'Experience',
   },
   {
-    year: '2024-25',
-    title: 'Web and Mobile App Development',
-    organization: 'Saylani Mass IT Training (SMIT), Peshawar',
-    stat: 'Full-Stack MERN, TypeScript, Next.js & Hybrid Apps',
+    year: 'Jul 2025',
+    title: 'Database Structures and Management with MySQL',
+    organization: 'Meta · Coursera',
+    stat: 'Relational models, schema design, SQL & indexing',
     type: 'Certification',
   },
   {
-    year: '2022-26',
-    title: 'BS Computer Science',
-    organization: 'University of Peshawar',
-    stat: '3.65 / 4.00 GPA',
+    year: '2022–2026',
+    title: 'B.E. Biomedical/Medical Engineering',
+    organization: 'Bannari Amman Institute of Technology',
+    stat: 'Nov 2022 – Aug 2026',
     type: 'Education',
   },
 ];
@@ -44,8 +59,8 @@ const About = () => {
     { t: 'code' },
   ];
   const descriptionText =
-    "A developer from Pakistan who likes building things that real people use every day.";
-  const aboutMeText = `Hello, I am Aitezaz. I am a web developer from Pakistan. I studied computer science at the University of Peshawar, and alongside it I spent a year at SMIT learning the MERN stack by building things, mostly small at first and then not so small.\n\nMost of what I know came from watching my own projects break and then fixing them. A classroom where every student has to see the same slide at the same moment. A clinic where two patients can never book the same slot. A shop that keeps working even when its database does not. I like problems like these, where someone is waiting on the other side of the screen.\n\nLately I have been working as an intern at e-strats in Islamabad, writing MERN code alongside a team. I am open to work anywhere in the world, so if you have something to build or a team that needs another developer, I would love to hear about it.`;
+    "A developer and facilitator from Tamil Nadu, India building practical web apps and AI-assisted tools.";
+  const aboutMeText = `Hello, I am Abdul Rahman Anas A. I am a full-stack developer and computer facilitator based in Tamil Nadu, India. I graduated with a B.E. in Biomedical/Medical Engineering from Bannari Amman Institute of Technology (2022–2026), while building a strong foundation in web development, Python, Flask, MySQL, and the MERN stack.\n\nI enjoy building clean, responsive applications and exploring Generative AI and AI agent workflows—from blogging platforms and React API apps to RAG-powered chatbots. Previously, I interned as a Software Engineer at TECHMONKS, built web applications as a freelancer for Esvin Pharma, and trained students in Python full-stack development at CADPOINT Engineering Solutions.\n\nCurrently, I work as a Computer Facilitator at India Literacy Project, helping students learn AI and Python skills. I am open to on-site, hybrid, and remote opportunities where I can build impactful software.`;
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
